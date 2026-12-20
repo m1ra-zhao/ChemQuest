@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChemQuest · Chemistry Question Bank</title>
+<meta name="description" content="Practise UKChO, C3L6 and CCC past questions by topic with worked solutions and links to the original papers.">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+<script defer src="archive.js"></script><script defer src="bank.js"></script><script defer src="app.js"></script>
+</head><body>
+<header><div class="wrap top">
+<button class="brand" data-do="home"><img src="logo.svg" alt="">ChemQuest</button>
+<nav aria-label="Main"></nav>
+<div class="tools"><button id="theme" class="icon" data-do="theme" aria-label="Toggle theme"></button><i></i><button class="user" data-do="progress" aria-label="My progress" title="My progress"><span data-i="layers"></span></button></div>
+</div></header>
+<main class="wrap">
+<section class="hero"><div><h1>Chemistry Question Bank</h1><div id="summary"></div></div><img src="molecule.svg" alt=""></section>
+<div class="layout">
+<div class="shade" data-do="hide"></div><aside aria-label="Filters"></aside>
+<div class="feed">
+<div class="controls">
+<label class="search"><span data-i="search"></span><input id="query" type="search" placeholder="Search questions, topics, or keywords..." aria-label="Search questions"><kbd>/</kbd></label>
+<button class="mobile light" data-do="filters"><span data-i="filter"></span> Filters</button>
+<button class="primary" id="random" data-do="random"><span data-i="shuffle"></span>Random question</button>
+</div>
+<div id="modes"></div><div class="resultbar"><strong id="count"></strong>
+<div class="sort"><span data-i="sort"></span><select id="sort" aria-label="Sort questions"><option value="default">Recommended</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="easy">Easiest first</option><option value="hard">Hardest first</option></select><span data-i="down"></span></div></div>
+<div id="chips"></div><section id="cards" aria-label="Results"></section><div id="pages"></div>
+</div></div>
+<footer>ChemQuest is an independent study tool. Originals are indexed by question number and open the source PDF. Quick practice uses adapted questions with independent explanations. Some exercises cover the same material. All papers remain with their respective owners. Progress stays in this browser.</footer>
+</main>
+<dialog><div id="inside"></div></dialog>
+<div id="toast" role="status"></div>
+</body></html>
