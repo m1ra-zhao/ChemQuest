@@ -18,7 +18,7 @@ const shapes={
  layers:'M12 3 2 8l10 5 10-5ZM2 12l10 5 10-5M2 16l10 5 10-5'
 };
 function icon(i){return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${shapes[i]}"/></svg>`}
-function flag(c){return '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">'+(c==='CCC'?'<path fill="white" d="M0 0h30v20H0z"/><path fill="#e93847" d="M0 0h7v20H0zm23 0h7v20h-7zM15 3l1.6 3.5 1.7-.8-.7 4.1 2-1.6.4 1.3 2-.3-1 2.3.7.5-4.1 2.1.4 1.3-2.6-.3v2.5h-.8v-2.5l-2.6.3.4-1.3L8.3 12l.7-.5-1-2.3 2 .3.4-1.3 2 1.6-.7-4.1 1.7.8z"/>':'<path fill="#25428c" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M0 20 30 0"/><path stroke="#e2364b" stroke-width="1.6" d="M0 0l30 20M0 20 30 0"/><path stroke="#fff" stroke-width="7" d="M15 0v20M0 10h30"/><path stroke="#dc233f" stroke-width="4" d="M15 0v20M0 10h30"/>')+'</svg>'}
+function flag(c){return '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">'+(['CCC','JCCO'].includes(c)?'<path fill="white" d="M0 0h30v20H0z"/><path fill="#e93847" d="M0 0h7v20H0zm23 0h7v20h-7zM15 3l1.6 3.5 1.7-.8-.7 4.1 2-1.6.4 1.3 2-.3-1 2.3.7.5-4.1 2.1.4 1.3-2.6-.3v2.5h-.8v-2.5l-2.6.3.4-1.3L8.3 12l.7-.5-1-2.3 2 .3.4-1.3 2 1.6-.7-4.1 1.7.8z"/>':'<path fill="#25428c" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M0 20 30 0"/><path stroke="#e2364b" stroke-width="1.6" d="M0 0l30 20M0 20 30 0"/><path stroke="#fff" stroke-width="7" d="M15 0v20M0 10h30"/><path stroke="#dc233f" stroke-width="4" d="M15 0v20M0 10h30"/>')+'</svg>'}
 const diagrams={ether:`<svg class="formula" role="img" aria-label="Diethyl ether with an open chain and ethylene oxide with a three-membered ring" viewBox="0 0 450 103">
 <g stroke="currentColor" stroke-width="2.1" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M19 29l46 26 34-20m22 0 34 20 46-26M326 27l-20 35h54l-20-35"/><path opacity=".17" stroke-width="1" d="M229 12v78"/></g>
 <g text-anchor="middle"><g fill="#dd495c" font-family="Arial" font-size="21" font-weight="550"><text x="110" y="36">O</text><text x="333" y="24">O</text></g><g fill="var(--muted)" font-size="14"><text x="110" y="91">Diethyl ether</text><text x="333" y="91">Ethylene oxide</text></g></g></svg>`};
@@ -47,7 +47,7 @@ function sidebar(){
 function render(){
  $('nav').innerHTML=Object.keys(views).map(k=>`<button data-do="nav" data-k="${k}" class="${k===view?'active':''}" ${k===view?'aria-current="page"':''}>${icon(k)}${views[k]}</button>`).join('');
  $('h1').textContent=view==='bank'?'Chemistry Question Bank':view==='saved'?'Saved Questions':view==='mistakes'?'My Mistakes':views[view];
- let stats=view==='bank'?['layers',originalCount+' originals','paper',Object.keys(papers).length+' papers','calendar','2000 – 2026']:view==='paper'?['paper',Object.keys(papers).length+' papers','trophy','3 competitions','calendar','2000 – 2026']:['layers',bank.filter(matchView).length+' questions','bank',view==='saved'?'Bookmarked for later':'Retry to clear'];
+ let stats=view==='bank'?['layers',originalCount+' originals','paper',Object.keys(papers).length+' papers','calendar','2000 – 2026']:view==='paper'?['paper',Object.keys(papers).length+' papers','trophy',Object.keys(competitions).length+' competitions','calendar','2000 – 2026']:['layers',bank.filter(matchView).length+' questions','bank',view==='saved'?'Bookmarked for later':'Retry to clear'];
  $('#summary').innerHTML=stats.map((s,i)=>i%2?`<span>${icon(stats[i-1])}${s}</span>`:'').join('');
  $('#random').style.display=view==='paper'?'none':'';
  $('#query').placeholder=view==='paper'?'Search papers by competition or year...':'Search questions, topics, or keywords...';
@@ -68,13 +68,13 @@ function card(q){if(q.original)return originalCard(q);return `<article>${meta(q)
 function out(url,title){return url?`<a target="_blank" rel="noopener noreferrer" href="${url}">${icon('external')}${title}</a>`:''}
 function paperCard(p){
  const [exam,y,s,url,ms]=papers[p],qs=bank.filter(q=>q.p===p&&q.original),doc=archive[p];
- return `<section class="paper"><h3><span class="label ${exam}">${exam}</span>${y} · ${s}</h3><p>${competitions[exam]} · ${qs.length} ${exam==='CCC'?'multiple-choice questions':'multi-part questions'} · ${qs.filter(q=>historyMap[q.id]).length} marked</p>
- <div class="paperdesc">${qs.slice(0,exam==='CCC'?4:9).map(q=>q.question).join(' · ')}${exam==='CCC'?' …':''}</div>
- <div class="actions">${out(url,'Original paper')}${ms?out(ms,'Mark scheme'):'<small>Key unavailable</small>'}<button class="secondary" data-do="paper" data-k="${p}">Browse questions</button></div>
+ return `<section class="paper"><h3><span class="label ${exam}">${exam}</span>${y} · ${s}</h3><p>${competitions[exam]} · ${qs.length} ${['CCC','JCCO'].includes(exam)?'multiple-choice questions':'multi-part questions'} · ${qs.filter(q=>historyMap[q.id]).length} marked</p>
+ <div class="paperdesc">${qs.slice(0,['CCC','JCCO'].includes(exam)?4:9).map(q=>q.question).join(' · ')}${['CCC','JCCO'].includes(exam)?' …':''}</div>
+ <div class="actions">${out(url,doc.keyCopy?'PDF · may show answers':'Original paper')}${ms?out(ms,'Mark scheme') :`<small>${exam==='JCCO'?'Independent grading':'Key unavailable'}</small>`}<button class="secondary" data-do="paper" data-k="${p}">Browse questions</button></div>
  <div class="provenance">${originName(url)}${url!==doc.mirror?out(doc.mirror,'Archive copy'):''}</div></section>`
 }
 function originName(url){return url.includes('rsc.org')?'Royal Society of Chemistry':url.includes('cam.ac.uk')?'University of Cambridge':url.includes('c3l6.com')?'Cambridge Chemistry Challenge':url.includes('pianetachimica')?'PianetaChimica · archive':'Worldwide Chemistry Olympiad Archive'}
-function originalCard(q){return `<article class="original">${meta(q)}<h3>${q.question}</h3><p class="subline">${competitions[q.exam]} · Page ${q.page} · ${q.exam==='CCC'?'Multiple choice':'Multi-part question'}</p><div class="actions"><div>${out(q.url,'Original PDF')}${q.scheme?out(q.scheme,'Mark scheme'):''}</div><button class="secondary" data-do="try" data-id="${q.id}">${icon('edit')}${historyMap[q.id]?'Review':'Attempt'}</button></div></article>`}
+function originalCard(q){return `<article class="original">${meta(q)}<h3>${q.question}</h3><p class="subline">${competitions[q.exam]} · Page ${q.page} · ${['CCC','JCCO'].includes(q.exam)?'Multiple choice':'Multi-part question'}</p><div class="actions"><div>${out(q.url,archive[q.p].keyCopy?'PDF · may show answers':'Original PDF')}${q.scheme?out(q.scheme,'Mark scheme'):''}</div><button class="secondary" data-do="try" data-id="${q.id}">${icon('edit')}${historyMap[q.id]?'Review':'Attempt'}</button></div></article>`}
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[−–]/g,'-').replace(/[()]/g,'');
 function results(){
  const term=norm($('#query').value).trim().split(/\s+/);
@@ -84,15 +84,15 @@ function results(){
  $('#chips').innerHTML=chips.join('');
  list=bank.filter(q=>{
  if(!matchView(q)||paper&&q.p!==paper||Object.keys(filters).some(k=>filters[k].length&&!filters[k].includes(value(q,k))))return false;
- const hay=norm([q.exam,q.year,q.session,competitions[q.exam],['Q'+q.num,q.topic,q.question,...q.options,q.why].join(' ')].join(' '));
- return term.every(t=>hay.includes(t))
+ const hay=norm([q.exam,q.year,q.session,competitions[q.exam],q.exam==='JCCO'?archive[q.p].qs[Number(q.num)-1][2]:'',['Q'+q.num,q.topic,q.question,...q.options,q.why].join(' ')].join(' '));
+ return term.every(t=>t==='ccc'||t==='jcco'?q.exam.toLowerCase()===t:hay.includes(t))
  });
  const sort=$('#sort').value;
  if(view==='paper')list=Object.keys(papers).filter(p=>list.some(q=>q.p===p));
  else if(sort==='default'&&paper)list.sort((a,b)=>a.num.localeCompare(b.num,'en',{numeric:true}));
  else if(sort==='default'&&view==='bank'&&original){
- const order=['U26','L2025','C21','L25','U25','C2018','L24','C2013'];
- const rank=q=>{const n=order.indexOf(q.p);return n>=0&&q.num==='1'?n:99};
+ const order=['U26','J2021','L2025','C21','J2023','L25','U25','C2018','L24','C2013'];
+ const rank=q=>{const n=order.indexOf(q.p);return n>=0&&q.num===({J2021:'12',J2023:'12'}[q.p]||'1')?n:99};
  list.sort((a,b)=>rank(a)-rank(b));
  }
  else if(sort!=='default')list.sort((a,b)=>({new:b.year-a.year,old:a.year-b.year,easy:a.level-b.level,hard:b.level-a.level})[sort]);
@@ -109,6 +109,7 @@ function results(){
 function reset(){filters={};paper='';page=1;$('#query').value='';$('#sort').value='default'}
 function navigate(k){view=k;if(k==='bank')original=true;reset();render();window.scrollTo(0,0)}
 function openPractice(id,how){
+ trailIndex=null;
  session=list.slice();idx=session.findIndex(q=>q.id===id);
  if(how==='random'){for(let j=session.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[session[j],session[r]]=[session[r],session[j]]}idx=0}
  keyOpen=false;mode=how==='solution'?'solution':'try';chosen=-1;questionDialog()
@@ -119,12 +120,12 @@ function questionDialog(){
  if(session[idx]?.original){originalDialog();return} $('dialog').className='';
  const q=session[idx],done=mode!=='try',right=chosen===q.answer;
  const label=mode==='solution'?'Worked solution':right?'Correct':'Incorrect';
- show(`<div class="box">${meta(q,true)}${closeBtn}</div>${promptHTML(q)}
+ show(`${trailHeader()}<div class="box">${meta(q,true)}${closeBtn}</div>${promptHTML(q)}${done?'':guide(q)}
  ${q.options.map((o,i)=>`<button data-do="pick" data-k="${i}" class="choice ${done?i===q.answer?'correct':i===chosen?'wrong':'':chosen===i?'selected':''}" ${done?'disabled':''} aria-pressed="${i===chosen}"><span class="letter">${letters[i]}</span>${o}</button>`).join('')}
  ${done?`<div class="explanation" role="status"><strong class="${mode==='graded'&&!right?'miss':''}">${label} · Answer ${letters[q.answer]}</strong>${q.why}</div>`:''}
  <div class="note">Adapted from ${q.exam} ${q.year}, ${q.session}, Q${q.num}. ${mode==='solution'?'Viewing a solution does not count as an attempt.':mode==='try'?'Choose one answer.':'Recorded in this browser.'}</div>
  <div class="bottom"><a href="${q.url}" target="_blank" rel="noopener noreferrer">${icon('external')}Original paper</a>
- ${done?`<button class="light" data-do="retry">Retry</button><button class="primary" data-do="${idx+1<session.length?'next':'close'}">${idx+1<session.length?'Next question':'Finish'}</button>`:`<button class="primary" data-do="check" ${chosen<0?'disabled':''}>Check answer</button>`}</div>`)
+ ${done?`<button class="light" data-do="retry">Retry</button><button class="primary" data-do="${idx+1<session.length?'next':trailIndex!==null?'finishpath':'close'}">${idx+1<session.length?'Next question':'Finish'}</button>`:`<button class="primary" data-do="check" ${chosen<0?'disabled':''}>Check answer</button>`}</div>`)
 }
 function progress(){
  $('dialog').className='';
@@ -135,6 +136,16 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-do]');if(!el)return;
  const {do:act,k,id,v}=el.dataset;
  switch(act){
+ case 'lab':openLab(k);break;
+ case 'backlab':$('#lab').close();break;
+ case 'paths':pathMenu();break;
+ case 'path':startPath(k);break;
+ case 'finishpath':finishPath();break;
+ case 'concept':concept(el,k);break;
+ case 'practiceCopy':{
+  const q=session[idx],a=bank.find(t=>t.id===q.p+'-'+q.num);
+  if(a){session=[a];idx=0;mode='try';chosen=-1;keyOpen=false;questionDialog()}break}
+ case 'reveal':{const viewer=$('#sourceFrame');viewer.hidden=false;viewer.src=viewer.dataset.src;$('#sourceGuard').hidden=true;break}
  case 'mode':{const prev=original;original=k==='original';if(original!==prev){page=1;delete filters.marking;delete filters.level;$('#sort').value='default';if(paper&&!bank.some(q=>q.p===paper&&!!q.original===original))paper='';render()}break}
  case 'key':keyOpen=!keyOpen;originalDialog();break;
  case 'rate':{const q=session[idx];if(!q.original||q.answer>=0||!q.scheme||!keyOpen)return;historyMap[q.id]={correct:k==='yes',self:true};save();render();mode='graded';originalDialog();break}
@@ -166,8 +177,8 @@ document.addEventListener('click',e=>{
 $('aside').onchange=e=>{const {value:v,checked,dataset:{key:k}}=e.target;filters[k]??=[];filters[k]=checked?[...filters[k],v]:filters[k].filter(x=>x!==v);page=1;results()};
 $('#query').oninput=$('#sort').onchange=()=>{page=1;results()};
 $('dialog').onclick=e=>{if(e.target===$('dialog'))$('dialog').close()};
-$('dialog').onclose=()=>{$('#inside').innerHTML='';$('dialog').className='';};
-document.onkeydown=e=>{if($('dialog').open)return;if(e.key==='Escape')document.body.classList.remove('open');if(e.key==='/'&&document.activeElement!==$('#query')&&!e.metaKey&&!e.ctrlKey){e.preventDefault();$('#query').focus()}};
+$('dialog').onclose=()=>{trailIndex=null;$('#inside').innerHTML='';$('dialog').className='';};
+document.onkeydown=e=>{if($('dialog').open||$('#lab').open)return;if(e.key==='Escape')document.body.classList.remove('open');if(e.key==='/'&&document.activeElement!==$('#query')&&!e.metaKey&&!e.ctrlKey){e.preventDefault();$('#query').focus()}};
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));theme();render();
 
 let keyOpen=false;
@@ -184,12 +195,13 @@ function saveDraft(q,update){
 }
 function originalDialog(){
  const q=session[idx], doc=archive[q.p], graded=mode==='graded', rec=historyMap[q.id];
- const auto=q.answer>=0, markable=!!q.scheme,choice=q.exam==='CCC';
+ const auto=q.answer>=0, markable=!!q.scheme,choice=!!q.options.length;
  if(chosen===-1&&choice)chosen=draft(q).choice??-1;
  const link=keyOpen?q.scheme:q.url;
  const alternate=keyOpen?doc.markMirror:doc.mirror+'#page='+q.page;
  // RSC downloads reject cross-site frames. Keep the publisher link above the archive viewer.
  const source=link.startsWith('https://edu.rsc.org/')&&alternate?alternate:link;
+ const guard=doc.keyCopy&&mode==='try';
  const preview=source+(source.includes('#')?'&':'#')+'pagemode=none';
  const pick=choice?`<div class="answerbar">${q.options.map((o,i)=>`<button class="letterpick ${graded&&auto&&q.answer===i?'good':''}" data-do="letter" data-k="${i}" aria-pressed="${i===chosen}" ${graded||keyOpen?'disabled':''}>${o}</button>`).join('')}</div>`:'';
  const score=graded?`<div class="feedback ${rec.correct?'good':'bad'}">${rec.correct?'Correct':'Incorrect'}${auto?' · Answer '+letters[q.answer]:' · Self-assessed'}</div>`:'';
@@ -198,12 +210,13 @@ function originalDialog(){
  $('dialog').className='reader';
  show(`<div class="box">${meta(q,true)}${closeBtn}</div>
  <div class="readgrid"><section><div class="toolbar">${out(link,keyOpen?'Open mark scheme':'Open page '+q.page)}${alternate&&alternate!==link?out(alternate,'Archive copy'):''}</div>
- <iframe title="${q.exam} ${q.year} ${keyOpen?'mark scheme':'paper'}" referrerpolicy="no-referrer" src="${preview}"></iframe>
+ ${guard?`<div id="sourceGuard"><span class="label JCCO">JCCO · ${q.year} · Q${q.num}</span><h3>Try it before seeing the key</h3><p>This archive copy may highlight the answers. Practise the same skill with a separate question, or open the original here.</p><button class="primary" data-do="practiceCopy">Try related practice</button><button class="light" data-do="reveal">Show original PDF</button></div>`:''}
+ <iframe id="sourceFrame" title="${q.exam} ${q.year} ${keyOpen?'mark scheme':'paper'}" referrerpolicy="no-referrer" ${guard?'hidden data-src':'src'}="${preview}"></iframe>
  <small class="provenance">${originName(source)} · If the PDF does not display, open it above.</small></section>
  <section class="work"><h3>${q.question}</h3><p>${keyOpen?'Find Q'+q.num+' in the mark scheme. Compare your work below.':'Use Q'+q.num+' on page '+q.page+' of the original paper.'}</p>
- ${pick}${score}<label for="workpad">Your working</label><textarea id="workpad" placeholder="Add notes or calculations…" rows="5"></textarea>
+ ${!graded&&!keyOpen?guide(q):''}${pick}${score}${graded&&q.why?`<div class="reason"><b>ChemQuest explanation</b><p>${q.why}</p></div>`:''}<label for="workpad">Your working</label><textarea id="workpad" placeholder="Add notes or calculations…" rows="5"></textarea>
  <small>Notes stay in this browser.</small>
- ${markable?`<button class="light keybutton" data-do="key">${icon('paper')}${keyOpen?'Back to paper':'View mark scheme'}</button>`:'<p>No verified key for this paper. Responses are saved without a grade.</p>'}
+ ${markable?`<button class="light keybutton" data-do="key">${icon('paper')}${keyOpen?'Back to paper':'View mark scheme'}</button>`:auto?'<p>Independently solved by ChemQuest.</p>':'<p>No verified key for this question. Responses are saved without a grade.</p>'}
  <div class="grading">${footer}</div>
  <button class="nextbtn" data-do="${n?'next':'close'}">${n?'Next question':'Finish'}</button></section></div>`);
  const pad=$('#workpad');pad.value=draft(q).working||'';pad.oninput=()=>saveDraft(q,{working:pad.value})

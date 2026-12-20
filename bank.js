@@ -1,6 +1,6 @@
 // Each entry is an independently worded practice version of the indicated subquestion.
 // Order of choices and question format can differ from the source paper.
-const competitions = {UKChO:'UK Chemistry Olympiad', C3L6:'Cambridge Chemistry Challenge', CCC:'Canadian Chemistry Contest'};
+const competitions = {UKChO:'UK Chemistry Olympiad', C3L6:'Cambridge Chemistry Challenge', CCC:'Canadian Chemistry Contest', JCCO:'Junior Canadian Chemistry Olympiad'};
 const papers=Object.fromEntries(Object.entries(archive).sort(([,a],[,b])=>b.year-a.year||a.exam.localeCompare(b.exam)).map(([p,s])=>[p,[s.exam,s.year,s.session,s.paper,s.ms]]));
 const topics=['Organic chemistry','Atomic structure','Bonding & shape','Stoichiometry','Equilibrium','Acids & bases','Thermochemistry','Redox','Kinetics','Spectroscopy','Gases','Solid state','Lab methods'];
 const levels=['Easy','Medium','Hard'];
@@ -135,12 +135,18 @@ q('L2019','1(a)(i)',7,1,'Assign the oxidation state of indium in In₂O₃.','+1
 q('L2019','1(b)(i)',3,2,'When 0.5135 g of In gives 0.6243 g of oxide, what apparent Aᵣ(In) would be inferred by assuming InO? Use Aᵣ(O) = 16.00.','37.1|74.2|111.2|148.3',2,'The oxygen mass is 0.1108 g. The assumed 1:1 ratio gives 0.1108 / 16.00 mol of indium. Dividing 0.5135 g by that amount gives 74.15 g mol⁻¹.');
 q('L2019','1(c)',1,1,'How many protons, neutrons and electrons are in ¹²⁷I⁻? Iodine has Z = 53.','53, 74, 54|53, 74, 52|54, 73, 54|53, 73, 54',1,'The number of protons is 53. Subtract 53 from 127 for the neutron count and add one electron to the neutral atom for the anion.');
 
+for(const [key,h] of Object.entries(juniorHelp)){
+ if(!h.prompt)continue;
+ const [p,num]=key.split('-'),[page,t]=archive[p].qs[num-1];
+ q(p,num,t,[1,3,12].includes(t)?1:2,h.prompt,h.options.replaceAll('/','|'),h.correct,h.explain||h.why);
+ bank.at(-1).url+='#page='+page;
+}
 const quickCount=bank.length;
 for(const p of Object.keys(papers)){
  const doc=archive[p], [exam,year,session,url,scheme]=papers[p];
  doc.qs.forEach(([page,t,question],i)=>{
   const code=doc.answers[i]||'-', answer='ABCDE'.indexOf(code);
-  bank.push({id:'src-'+p+'-'+(i+1),p,original:true,num:String(i+1),exam,year,session,topic:topics[t],level:0,question,answer,options:exam==='CCC'?['A','B','C','D','E']:[],url:url+'#page='+page,scheme,page,why:'',marking:answer>=0?'Auto-marked':scheme?'Self-marked':'Paper only'});
+  bank.push({id:'src-'+p+'-'+(i+1),p,original:true,num:String(i+1),exam,year,session,topic:topics[t],level:0,question,answer,options:exam==='CCC'||exam==='JCCO'?'ABCDE'.slice(0,p==='J2020'&&i===1?4:5).split(''):[],url:url+'#page='+page,scheme,page,why:juniorHelp[p+'-'+(i+1)]?.why||'',marking:answer>=0?'Auto-marked':scheme?'Self-marked':'Paper only'});
  });
 }
 const originalCount=bank.length-quickCount;
