@@ -29,8 +29,9 @@ for(const p of Object.values(archive)){assert(p.paper.startsWith('https://'));as
 click('random');assert(element('dialog').open);click('close')
 for(const {id,answer,scheme} of run('bank.filter(q=>q.original)')){
  click('try',{id});assert(element('#inside').innerHTML.includes('iframe'),id)
+ assert(!element('#inside').innerHTML.includes('src="https://edu.rsc.org/'),id)
  if(answer>=0){click('letter',{k:String(answer)});click('check');assert(element('#inside').innerHTML.includes('Correct · Answer'),id)}
- else if(scheme){click('key');click('rate',{k:'yes'});assert(element('#inside').innerHTML.includes('Self-assessed'),id)}
+ else if(scheme){click('key');assert(!element('#inside').innerHTML.includes('src="https://edu.rsc.org/'),id);click('rate',{k:'yes'});assert(element('#inside').innerHTML.includes('Self-assessed'),id)}
  else assert(element('#inside').innerHTML.includes('without a grade'))
  click('close')
 }

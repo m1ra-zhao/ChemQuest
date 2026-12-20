@@ -188,6 +188,9 @@ function originalDialog(){
  if(chosen===-1&&choice)chosen=draft(q).choice??-1;
  const link=keyOpen?q.scheme:q.url;
  const alternate=keyOpen?doc.markMirror:doc.mirror+'#page='+q.page;
+ // RSC downloads reject cross-site frames. Keep the publisher link above the archive viewer.
+ const source=link.startsWith('https://edu.rsc.org/')&&alternate?alternate:link;
+ const preview=source+(source.includes('#')?'&':'#')+'pagemode=none';
  const pick=choice?`<div class="answerbar">${q.options.map((o,i)=>`<button class="letterpick ${graded&&auto&&q.answer===i?'good':''}" data-do="letter" data-k="${i}" aria-pressed="${i===chosen}" ${graded||keyOpen?'disabled':''}>${o}</button>`).join('')}</div>`:'';
  const score=graded?`<div class="feedback ${rec.correct?'good':'bad'}">${rec.correct?'Correct':'Incorrect'}${auto?' · Answer '+letters[q.answer]:' · Self-assessed'}</div>`:'';
  const footer=graded?`<button class="light" data-do="retry">Retry</button>`:auto?`<button class="primary" data-do="check" ${chosen<0?'disabled':''}>Check answer</button>`:keyOpen?`<button class="light" data-do="rate" data-k="no">Needs review</button><button class="primary" data-do="rate" data-k="yes">Correct</button>`:'';
@@ -195,8 +198,8 @@ function originalDialog(){
  $('dialog').className='reader';
  show(`<div class="box">${meta(q,true)}${closeBtn}</div>
  <div class="readgrid"><section><div class="toolbar">${out(link,keyOpen?'Open mark scheme':'Open page '+q.page)}${alternate&&alternate!==link?out(alternate,'Archive copy'):''}</div>
- <iframe title="${q.exam} ${q.year} ${keyOpen?'mark scheme':'paper'}" referrerpolicy="no-referrer" src="${link}"></iframe>
- <small class="provenance">${originName(link)} · If the PDF does not display, open it above.</small></section>
+ <iframe title="${q.exam} ${q.year} ${keyOpen?'mark scheme':'paper'}" referrerpolicy="no-referrer" src="${preview}"></iframe>
+ <small class="provenance">${originName(source)} · If the PDF does not display, open it above.</small></section>
  <section class="work"><h3>${q.question}</h3><p>${keyOpen?'Find Q'+q.num+' in the mark scheme. Compare your work below.':'Use Q'+q.num+' on page '+q.page+' of the original paper.'}</p>
  ${pick}${score}<label for="workpad">Your working</label><textarea id="workpad" placeholder="Add notes or calculations…" rows="5"></textarea>
  <small>Notes stay in this browser.</small>
