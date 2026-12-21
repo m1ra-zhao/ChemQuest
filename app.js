@@ -26,9 +26,16 @@ const views={bank:'Question Bank',paper:'Past Papers',saved:'Saved',mistakes:'Mi
 const groups={exam:'Competition',topic:'Topic',year:'Year',marking:'Marking',level:'Difficulty',state:'Practice status'};
 let historyMap={},bookmarks=[],dark=false;
 try{({historyMap={},bookmarks=[],dark=false}=JSON.parse(localStorage.getItem('cq1')||'{}'))}catch{}
+try{dark=JSON.parse(localStorage.getItem('cq-theme')??'null')??dark}catch{}
 let original=true,view='bank',page=1,paper='',filters={},collapsed=new Set(['level','state','year']),list=[],session=[],idx=0,chosen=-1,mode='',timer;
 const perPage=8, letters='ABCDE';
-function save(){try{localStorage.setItem('cq1',JSON.stringify({historyMap,bookmarks,dark}))}catch{toast('Storage unavailable. Progress is temporary.')}}
+function save(kind,id){
+ if(window.cqAccount?.id){
+  if(kind)window.cqAccount.record(kind,id);
+  else try{localStorage.setItem('cq-theme',JSON.stringify(dark))}catch{}
+  return;
+ }
+ try{localStorage.setItem('cq-theme',JSON.stringify(dark));localStorage.setItem('cq1',JSON.stringify({historyMap,bookmarks,dark}))}catch{toast('Storage unavailable. Progress is temporary.')}}
 function theme(){document.documentElement.classList.toggle('dark',dark);$('#theme').innerHTML=icon(dark?'sun':'moon')}
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('#toast').style.display='none',1900)}
 function state(q){return !historyMap[q.id]?'Unattempted':historyMap[q.id].correct?'Correct':'Incorrect'}
@@ -115,7 +122,7 @@ function openPractice(id,how){
  keyOpen=false;mode=how==='solution'?'solution':'try';chosen=-1;questionDialog()
 }
 const closeBtn='<button class="icon" data-do="close" aria-label="Close">'+icon('x')+'</button>';
-function show(html){$('#inside').innerHTML=html;if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0}
+function show(html){$('#inside').innerHTML=html;window.cqAccount?.updateStatus();if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0}
 function questionDialog(){
  if(session[idx]?.original){originalDialog();return} $('dialog').className='';
  const q=session[idx],done=mode!=='try',right=chosen===q.answer;
@@ -123,14 +130,14 @@ function questionDialog(){
  show(`${trailHeader()}<div class="box">${meta(q,true)}${closeBtn}</div>${promptHTML(q)}${done?'':guide(q)}
  ${q.options.map((o,i)=>`<button data-do="pick" data-k="${i}" class="choice ${done?i===q.answer?'correct':i===chosen?'wrong':'':chosen===i?'selected':''}" ${done?'disabled':''} aria-pressed="${i===chosen}"><span class="letter">${letters[i]}</span>${o}</button>`).join('')}
  ${done?`<div class="explanation" role="status"><strong class="${mode==='graded'&&!right?'miss':''}">${label} · Answer ${letters[q.answer]}</strong>${q.why}</div>`:''}
- <div class="note">Adapted from ${q.exam} ${q.year}, ${q.session}, Q${q.num}. ${mode==='solution'?'Viewing a solution does not count as an attempt.':mode==='try'?'Choose one answer.':'Recorded in this browser.'}</div>
+ <div class="note">Adapted from ${q.exam} ${q.year}, ${q.session}, Q${q.num}. ${mode==='solution'?'Viewing a solution does not count as an attempt.':mode==='try'?'Choose one answer.':window.cqAccount?.id?'<span data-sync>Saving…</span>':'Recorded in this browser.'}</div>
  <div class="bottom"><a href="${q.url}" target="_blank" rel="noopener noreferrer">${icon('external')}Original paper</a>
  ${done?`<button class="light" data-do="retry">Retry</button><button class="primary" data-do="${idx+1<session.length?'next':trailIndex!==null?'finishpath':'close'}">${idx+1<session.length?'Next question':'Finish'}</button>`:`<button class="primary" data-do="check" ${chosen<0?'disabled':''}>Check answer</button>`}</div>`)
 }
 function progress(){
  $('dialog').className='';
  const attempted=bank.filter(q=>historyMap[q.id]),n=attempted.length,c=attempted.filter(q=>historyMap[q.id].correct).length;
- show(`<div class="box"><h2>My progress</h2>${closeBtn}</div><div class="stats"><div><strong>${n}</strong>Attempted</div><div><strong>${c}</strong>Correct</div><div><strong>${n?Math.round(100*c/n)+'%':'—'}</strong>Accuracy</div></div><p>Based on your latest marks, including self-assessment. Originals and quick practice are tracked separately. Progress and bookmarks are stored in this browser.</p>${Object.keys(competitions).map(exam=>{const all=bank.filter(q=>q.exam===exam).length,x=attempted.filter(q=>q.exam===exam).length;return `<div class="box">${exam}<b>${x} / ${all}</b></div><progress value="${x}" max="${all}"></progress>`}).join('')}`)
+ show(`<div class="box"><h2>My progress</h2>${closeBtn}</div><div class="stats"><div><strong>${n}</strong>Attempted</div><div><strong>${c}</strong>Correct</div><div><strong>${n?Math.round(100*c/n)+'%':'—'}</strong>Accuracy</div></div><p>Based on your latest marks, including self-assessment. Originals and quick practice are tracked separately. </p>${window.cqAccount?.panel()||'<p>Progress and bookmarks are stored in this browser.</p>'}${Object.keys(competitions).map(exam=>{const all=bank.filter(q=>q.exam===exam).length,x=attempted.filter(q=>q.exam===exam).length;return `<div class="box">${exam}<b>${x} / ${all}</b></div><progress value="${x}" max="${all}"></progress>`}).join('')}`)
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-do]');if(!el)return;
@@ -148,13 +155,14 @@ document.addEventListener('click',e=>{
  case 'reveal':{const viewer=$('#sourceFrame');viewer.hidden=false;viewer.src=viewer.dataset.src;$('#sourceGuard').hidden=true;break}
  case 'mode':{const prev=original;original=k==='original';if(original!==prev){page=1;delete filters.marking;delete filters.level;$('#sort').value='default';if(paper&&!bank.some(q=>q.p===paper&&!!q.original===original))paper='';render()}break}
  case 'key':keyOpen=!keyOpen;originalDialog();break;
- case 'rate':{const q=session[idx];if(!q.original||q.answer>=0||!q.scheme||!keyOpen)return;historyMap[q.id]={correct:k==='yes',self:true};save();render();mode='graded';originalDialog();break}
+ case 'rate':{const q=session[idx];if(!q.original||q.answer>=0||!q.scheme||!keyOpen)return;historyMap[q.id]={correct:k==='yes',self:true};save('answer',q.id);render();mode='graded';originalDialog();break}
  case 'letter':{chosen=+k;const q=session[idx];if(mode!=='try')break;saveDraft(q,{choice:chosen});document.querySelectorAll('.letterpick').forEach((b,i)=>b.setAttribute('aria-pressed',i===chosen));const b=$('[data-do="check"]');if(b)b.disabled=false;break}
  case 'home':navigate('bank');break;
  case 'nav':navigate(k);break;
  case 'filters':case 'hide':toggleFilters();break;
  case 'theme':dark=!dark;theme();save();break;
  case 'progress':progress();break;
+ case 'account':case 'signup':case 'signin':case 'claim':case 'logout':case 'sync':case 'importGuest':window.cqAccount?.action(act);break;
  case 'close':$('dialog').close();break;
  case 'collapse':collapsed.has(k)?collapsed.delete(k):collapsed.add(k);el.setAttribute('aria-expanded',!collapsed.has(k));el.nextElementSibling.hidden=collapsed.has(k);break;
  case 'reset':reset();render();break;
@@ -164,12 +172,12 @@ document.addEventListener('click',e=>{
  case 'paper':reset();view='bank';original=true;paper=k;render();window.scrollTo(0,0);break;
  case 'save':{
  const adding=!bookmarks.includes(id);
- bookmarks=adding?[...bookmarks,id]:bookmarks.filter(t=>t!==id);save();render();
+ bookmarks=adding?[...bookmarks,id]:bookmarks.filter(t=>t!==id);save('bookmark',id);render();
  if($('dialog').open)$('#inside .meta').outerHTML=meta(session[idx],true);
  else toast(adding?'Question saved':'Bookmark removed');break}
  case 'solution':case 'try':case 'random':openPractice(id,act);break;
  case 'pick':chosen=+k;document.querySelectorAll('.choice').forEach((b,i)=>{b.classList.toggle('selected',chosen===i);b.setAttribute('aria-pressed',chosen===i)});$('[data-do="check"]').disabled=false;break;
- case 'check':{if(mode!=='try'||chosen<0)return;const q=session[idx];if(q.answer<0)return; historyMap[q.id]={correct:chosen===q.answer,pick:chosen};mode='graded';save();render();questionDialog();break}
+ case 'check':{if(mode!=='try'||chosen<0)return;const q=session[idx];if(q.answer<0)return; historyMap[q.id]={correct:chosen===q.answer,pick:chosen};mode='graded';save('answer',q.id);render();questionDialog();break}
  case 'next':keyOpen=false;idx++;chosen=-1;mode='try';questionDialog();break;
  case 'retry':keyOpen=false;if(session[idx].original)saveDraft(session[idx],{choice:-1});chosen=-1;mode='try';questionDialog();break;
  }
@@ -182,16 +190,17 @@ document.onkeydown=e=>{if($('dialog').open||$('#lab').open)return;if(e.key==='Es
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));theme();render();
 
 let keyOpen=false;
-const drafts={};
+let drafts={};
+function draftKey(q){return 'cq-work-'+(window.cqAccount?.id?window.cqAccount.id+':':'')+q.id}
 function draft(q){
  if(!drafts[q.id]){
-  try{drafts[q.id]=JSON.parse(localStorage.getItem('cq-work-'+q.id)||'{}')}catch{drafts[q.id]={}}
+  try{drafts[q.id]=JSON.parse(localStorage.getItem(draftKey(q))||'{}')}catch{drafts[q.id]={}}
  }
  return drafts[q.id]
 }
 function saveDraft(q,update){
  Object.assign(draft(q),update);
- try{localStorage.setItem('cq-work-'+q.id,JSON.stringify(draft(q)))}catch{}
+ try{localStorage.setItem(draftKey(q),JSON.stringify(draft(q)))}catch{}
 }
 function originalDialog(){
  const q=session[idx], doc=archive[q.p], graded=mode==='graded', rec=historyMap[q.id];
@@ -215,7 +224,7 @@ function originalDialog(){
  <small class="provenance">${originName(source)} · If the PDF does not display, open it above.</small></section>
  <section class="work"><h3>${q.question}</h3><p>${keyOpen?'Find Q'+q.num+' in the mark scheme. Compare your work below.':'Use Q'+q.num+' on page '+q.page+' of the original paper.'}</p>
  ${!graded&&!keyOpen?guide(q):''}${pick}${score}${graded&&q.why?`<div class="reason"><b>ChemQuest explanation</b><p>${q.why}</p></div>`:''}<label for="workpad">Your working</label><textarea id="workpad" placeholder="Add notes or calculations…" rows="5"></textarea>
- <small>Notes stay in this browser.</small>
+ <small>Notes stay in this browser.${graded&&window.cqAccount?.id?' <span data-sync>Saving…</span>':''}</small>
  ${markable?`<button class="light keybutton" data-do="key">${icon('paper')}${keyOpen?'Back to paper':'View mark scheme'}</button>`:auto?'<p>Independently solved by ChemQuest.</p>':'<p>No verified key for this question. Responses are saved without a grade.</p>'}
  <div class="grading">${footer}</div>
  <button class="nextbtn" data-do="${n?'next':'close'}">${n?'Next question':'Finish'}</button></section></div>`);

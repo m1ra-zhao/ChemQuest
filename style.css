@@ -83,3 +83,32 @@ dialog{border:1px solid var(--edge);border-radius:20px;width:min(660px,94%);padd
 }
 @media(max-width:540px){.hero{height:185px}.hero img{height:75%;right:-77px;top:4%}.hero #summary{gap:6px}.hero #summary span+span{padding-left:6px}.hero #summary svg{display:none}.learnrow button{font-size:.78rem;padding:8px}.hero{padding:0 14px}.labtop button,.labtop a{font-size:.8rem}}
 @media(max-width:355px){.learnrow svg.ico{display:none}.hero #summary span:last-child{display:none}}
+
+/* Account and sync */
+#account[hidden]{display:none}
+#account{border-radius:10px;background:var(--soft);color:var(--accent);display:block;max-width:120px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-height:36px;padding:0 13px;font-weight:650}
+#account:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+#account.pending{box-shadow:inset 0 0 0 2px var(--mid)}
+.auth-dialog{width:min(435px,94%)}
+.auth-dialog p,.identity small,.guest-import,#auth-form small{color:var(--muted);line-height:1.5}
+.auth-dialog .box{margin-bottom:0}
+.auth-dialog p{font-size:.92rem}
+#auth-form,#auth-form label{display:grid;gap:6px}
+#auth-form{gap:15px}
+#auth-form label{font-size:.9rem;color:var(--ink);font-weight:600}
+#auth-form input{display:block;width:100%;min-width:0;padding:11px 12px;font-size:1rem;font-weight:400;border-radius:10px;background:var(--sub);border:1px solid var(--edge)}
+#auth-form small,.identity small,.guest-import{font-size:.81rem;font-weight:400;display:block}
+#auth-error{font-size:.87rem;color:var(--red)}
+#auth-error:empty{display:none}
+.auth-swap,.identity,.activity{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.auth-swap{justify-content:center;margin-top:20px;font-size:.88rem;color:var(--muted)}
+.auth-swap button,.activity button,.guest-import button{color:var(--accent)}
+.identity,.guest-import{padding:14px 16px;background:var(--sub);border:1px solid var(--edge);border-radius:13px;margin:14px 0 18px}
+.identity>div{flex:1;min-width:125px;overflow-wrap:anywhere}
+.identity .light,.identity .secondary{min-height:35px;padding:0 10px}
+.guest-import button{margin-top:7px}
+.activity{justify-content:space-between;font-size:.89rem;margin:16px 0 22px;gap:8px}
+@media(min-width:721px) and (max-width:1160px){.top{gap:20px}.tools{gap:9px}nav{gap:16px}#account{max-width:85px}.tools i{display:none}}
+@media(min-width:721px) and (max-width:1000px){nav button svg.ico{display:none}.brand{font-size:1.18rem}.brand img{width:30px}.top{gap:14px}nav{gap:12px}nav button{font-size:.83rem}}
+@media(max-width:720px){#account{max-width:90px;font-size:.84rem;padding:0 10px;min-height:32px}.tools{gap:7px}}
+@media(max-width:390px){.brand{font-size:1.13rem;gap:5px}.brand img{width:27px}#account{max-width:70px;padding:0 6px}.tools{gap:4px}}

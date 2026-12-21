@@ -4,12 +4,12 @@
 <title>ChemQuest · Chemistry Question Bank</title>
 <meta name="description" content="Practise UKChO, C3L6, CCC and JCCO past questions by topic with worked solutions and links to the original papers.">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
-<script defer src="archive.js"></script><script defer src="jcco.js"></script><script defer src="bank.js"></script><script defer src="learn.js"></script><script defer src="app.js"></script>
+<script defer src="archive.js"></script><script defer src="jcco.js"></script><script defer src="bank.js"></script><script defer src="learn.js"></script><script defer src="app.js"></script><script defer src="account.js"></script>
 </head><body>
 <header><div class="wrap top">
 <button class="brand" data-do="home"><img src="logo.svg" alt="">ChemQuest</button>
 <nav aria-label="Main"></nav>
-<div class="tools"><button id="theme" class="icon" data-do="theme" aria-label="Toggle theme"></button><i></i><button class="user" data-do="progress" aria-label="My progress" title="My progress"><span data-i="layers"></span></button></div>
+<div class="tools"><button id="theme" class="icon" data-do="theme" aria-label="Toggle theme"></button><i></i><button class="user" data-do="progress" aria-label="My progress" title="My progress"><span data-i="layers"></span></button><button id="account" data-do="account" hidden>Sign in</button></div>
 </div></header>
 <main class="wrap">
 <section class="hero"><div><h1>Chemistry Question Bank</h1><div id="summary"></div><div class="learnrow"><button data-do="paths"><span data-i="bank"></span>Guided practice</button><button data-do="lab" data-k="table"><span data-i="layers"></span>Elementable</button></div></div><img src="molecule.svg" alt=""></section>
@@ -25,7 +25,7 @@
 <div class="sort"><span data-i="sort"></span><select id="sort" aria-label="Sort questions"><option value="default">Recommended</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="easy">Easiest first</option><option value="hard">Hardest first</option></select><span data-i="down"></span></div></div>
 <div id="chips"></div><section id="cards" aria-label="Results"></section><div id="pages"></div>
 </div></div>
-<footer>ChemQuest is an independent study tool. Originals are indexed by question number and open the source PDF. Quick practice uses adapted questions with independent explanations. Some exercises cover the same material. All papers remain with their respective owners. JCCO grades are independent ChemQuest solutions. Some PDF archives include answers or bilingual text. Progress stays in this browser.</footer>
+<footer>ChemQuest is an independent study tool. Originals are indexed by question number and open the source PDF. Quick practice uses adapted questions with independent explanations. Some exercises cover the same material. All papers remain with their respective owners. JCCO grades are independent ChemQuest solutions. Some PDF archives include answers or bilingual text. <span id="privacy">Guest progress stays in this browser.</span></footer>
 </main>
 <dialog><div id="inside"></div></dialog>
 <dialog id="lab" aria-label="Elementable"></dialog>

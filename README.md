@@ -33,4 +33,17 @@ The letter keys in archive.js correspond to original options. A dash or empty st
 
 Edit the records in archive.js, the JCCO rows in jcco.js, guided activities in learn.js or the q() entries in bank.js. Index topics from zero. Quick practice answer numbers begin at one. Use trusted content, as static records are rendered as HTML. Run `node verify.cjs` for data and simulated interaction tests. Run `node bundle.cjs` to generate the single-file edition. Its practice questions work offline. Source PDFs require an internet connection.
 
-Progress and notes use browser local storage. A different browser or origin starts a separate history.
+## Accounts and progress
+
+The GitHub Pages edition uses Supabase Auth and PostgREST. Register with an email, a username (3–24 letters, digits or underscores) and a password. Sign in with the email or the case-insensitive username. If a username has already been claimed, use email to sign in and choose a different username. Email confirmation is off for the initial rollout. An email address is self-reported and does not establish anybody’s identity. Configure a custom SMTP provider and verified recovery flow before relying on email ownership.
+
+The site keeps a session in the current tab. Sign out on shared devices. Signed-in submissions and bookmark changes are append-only records in cq_events. Each record identifies a user and a question. For answers, value is correctness, pick is the zero-based selection, and self_marked indicates a self-assessment. For bookmarks, value is the saved state. Latest answers control mistakes, accuracy and lesson completion. Guided practice resumes at the first outstanding question. Scores are client-reported practice data and are unsuitable for formal assessment.
+
+The account panel shows sync state. On submission, page load, return to a tab or manual sync, the site uploads pending records and fetches the latest cloud snapshot. An interrupted upload can be replayed safely. Browser storage holds unsent changes by user ID. Guest progress is separate and can be copied into the current account explicitly. Imports retain only the last guest grade per question, with an epoch timestamp to keep new cloud answers ahead. Drafts and working notes stay in their original browser by account. The offline HTML edition is guest-only.
+
+### Backend maintenance
+
+- For a new project, run the migration in supabase/migrations once, then deploy the username-login Edge Function with the setting in supabase/config.toml. This function accepts signed-out requests and checks passwords with Supabase Auth. Only the service role can call cq_login_email. No admin secret belongs in the website.
+- Update the project URL and public key in account.js and the allowed origin in the function if moving the site. GitHub Pages projects with the same hostname share an origin. Keep all apps on that origin trusted.
+- In Supabase, use Table Editor to match cq_profiles.user_id with cq_events.user_id. Use Auth for account administration. Keep individual records private.
+- Run `node verify-account.cjs` with Node 22+ for deterministic simulated auth, account isolation, device sync and offline retry tests. Run `node verify.cjs` for the bank.
