@@ -186,8 +186,8 @@
       <button data-do="sync" class="light" ${a.busy?'disabled':''}>Sync now</button>
       <button data-do="logout">Sign out</button></section>
       ${a.ready && !a.name ? '<p class="account-hint">Choose an available username to enable username sign-in.</p><button class="secondary" data-do="claim">Choose username</button>' : ''}
-      ${count ? `<div class="guest-import">${count} guest records on this browser can be copied to your account. Import only your own work. Existing cloud marks stay unchanged.<button data-do="importGuest">Import guest progress</button></div>` : ''}
-      <div class="activity"><span><b>${total}</b> submissions</span><span><b>${bookmarks.length}</b> saved</span><button data-do="paths">${lessons} / ${paths.length} lessons ›</button></div>`;
+      ${count ? `<div class="guest-import">${count} guest record${count===1?'':'s'} on this browser can be copied to your account. Import only your own work. Existing cloud marks stay unchanged.<button data-do="importGuest">Import guest progress</button></div>` : ''}
+      <div class="activity"><span><b>${total}</b> submission${total===1?'':'s'}</span><span><b>${bookmarks.length}</b> saved</span><button data-do="paths">${lessons} / ${paths.length} lessons ›</button></div>`;
   }
 
   function authForm(mode) {

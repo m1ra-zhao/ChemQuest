@@ -117,3 +117,7 @@ async function main() {
 }
 main().catch(err=>{console.error(err);process.exitCode=1});
 
+const view = read('supabase/migrations/202612210002_progress_report.sql');
+for(const ids of vm.runInNewContext(read('learn.js')+'\npaths.map(p=>p[2])')){
+  assert(view.includes(JSON.stringify(ids).replaceAll('"',"'")),'Report must match lesson IDs');
+}

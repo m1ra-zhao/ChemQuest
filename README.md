@@ -43,7 +43,7 @@ The account panel shows sync state. On submission, page load, return to a tab or
 
 ### Backend maintenance
 
-- For a new project, run the migration in supabase/migrations once, then deploy the username-login Edge Function with the setting in supabase/config.toml. This function accepts signed-out requests and checks passwords with Supabase Auth. Only the service role can call cq_login_email. No admin secret belongs in the website.
+- For a new project, run both SQL files in supabase/migrations in filename order once, then deploy the username-login Edge Function with the setting in supabase/config.toml. This function accepts signed-out requests and checks passwords with Supabase Auth. Only the service role can call cq_login_email. No admin secret belongs in the website.
 - Update the project URL and public key in account.js and the allowed origin in the function if moving the site. GitHub Pages projects with the same hostname share an origin. Keep all apps on that origin trusted.
-- In Supabase, use Table Editor to match cq_profiles.user_id with cq_events.user_id. Use Auth for account administration. Keep individual records private.
+- In Supabase Table Editor, open cq_student_progress for the private, per-user report. Match cq_profiles.user_id with cq_events.user_id. Use Auth for account administration. Keep individual records private. If lesson question IDs change, update the report view in a new migration.
 - Run `node verify-account.cjs` with Node 22+ for deterministic simulated auth, account isolation, device sync and offline retry tests. Run `node verify.cjs` for the bank.
